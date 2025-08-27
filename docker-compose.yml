@@ -1,0 +1,51 @@
+services:
+  homeassistant:
+    container_name: homeassistant
+    restart: unless-stopped
+    image: "ghcr.io/home-assistant/home-assistant:stable"
+    volumes:
+      - /srv/dev-disk-by-uuid-ebc5dc7a-9159-44f8-9b77-ad801dd17fd9/docker-config/homeassistant/hass-config:/config
+      - /etc/localtime:/etc/localtime:ro
+      - /run/dbus:/run/dbus:ro
+    privileged: true
+    network_mode: host
+  mosquitto:
+    container_name: mosquitto
+    restart: unless-stopped
+    image: eclipse-mosquitto
+    environment:
+      - TZ=Europe/Berlin
+    ports:
+      - 1883:1883
+      - 9001:9001
+    volumes:
+      - "/srv/dev-disk-by-uuid-ebc5dc7a-9159-44f8-9b77-ad801dd17fd9/docker-config/mosquitto/config:/mosquitto/config"
+      - "/srv/dev-disk-by-uuid-ebc5dc7a-9159-44f8-9b77-ad801dd17fd9/docker-config/mosquitto/data:/mosquitto/data"
+      - "/srv/dev-disk-by-uuid-ebc5dc7a-9159-44f8-9b77-ad801dd17fd9/docker-config/mosquitto/log:/mosquitto/log"
+  code-server:
+    container_name: code_server
+    restart: unless-stopped
+    image: lscr.io/linuxserver/code-server:latest
+    environment:
+      - PUID=911
+      - PGID=911
+      - TZ=Europe/Berlin
+      - DEFAULT_WORKSPACE=/config
+    ports:
+      - 8443:8443
+    volumes:
+      - /srv/dev-disk-by-uuid-ebc5dc7a-9159-44f8-9b77-ad801dd17fd9/docker-config/homeassistant/hass-config:/config
+  zigbee2mqtt:
+    container_name: zigbee2mqtt
+    restart: unless-stopped
+    image: ghcr.io/koenkk/zigbee2mqtt
+    volumes:
+      - "/srv/dev-disk-by-uuid-ebc5dc7a-9159-44f8-9b77-ad801dd17fd9/docker-config/z2mqtt/data:/app/data"
+      - /run/udev:/run/udev:ro
+    ports:
+      - 8081:8080
+    environment:
+      - TZ=Europe/Berlin
+#    devices:
+#      # Make sure this matched your adapter location
+#      - /dev/serial/by-id/usb-Texas_Instruments_TI_CC2531_USB_CDC___0X00124B0018ED3DDF-if00:/dev/ttyACM0
